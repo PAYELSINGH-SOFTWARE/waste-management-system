@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+    <title>AI Waste Detection</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>AI Waste Detection System</h1>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            <input type="file" name="image" required>
+
+            <button type="submit">Detect Waste</button>
+
+        </form>
+
+        {% if image %}
+
+            <img src="{{ image }}" width="300">
+
+        {% endif %}
+
+        <h2>Detected Waste:</h2>
+
+        <p>{{ result }}</p>
+
+    </div>
+
+</body>
+</html>
