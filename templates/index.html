@@ -3,39 +3,181 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#174b32">
-  <title>AI Waste Detection | Clean City</title>
+  <meta name="theme-color" content="#17633f">
+  <title>Clean City | AI Waste Detection</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <main class="container">
-    <h1>AI Waste Detection System</h1>
 
-    <p>Upload a photo of waste to identify it and help keep your neighbourhood clean.</p>
+  <header class="topbar">
+    <a class="brand" href="#home">
+      <span class="brand-icon">🌿</span>
+      <span>Clean City</span>
+    </a>
 
-    <form method="POST" enctype="multipart/form-data">
-      <label for="image">Choose a waste photo</label>
-      <input
-        id="image"
-        type="file"
-        name="image"
-        accept="image/*"
-        required
-      >
-      <button type="submit">Detect Waste</button>
-    </form>
+    <nav class="navigation" aria-label="Main navigation">
+      <a href="#how-it-works">How It Works</a>
+      <a href="#services">Services</a>
+      <a href="#detect">Waste Detector</a>
+    </nav>
 
-    {% if image %}
-      <section aria-live="polite">
-        <h2>Your uploaded photo</h2>
-        <img src="{{ image }}" alt="Uploaded waste photo">
-      </section>
-    {% endif %}
+    <a class="nav-button" href="#detect">Try the Demo</a>
+  </header>
 
-    <section aria-live="polite">
-      <h2>Detection result</h2>
-      <p>{{ result or "Upload a photo to see the detection result." }}</p>
+  <main id="home">
+    <section class="hero">
+      <div class="hero-content">
+        <p class="eyebrow">COMMUNITY-POWERED CLEANER STREETS</p>
+        <h1>Smarter Waste Detection for a Cleaner City</h1>
+        <p class="hero-description">
+          Upload a photo and let the AI model identify objects. This project
+          demonstrates how technology can support better waste awareness.
+        </p>
+        <div class="hero-actions">
+          <a class="button button-light" href="#detect">Try Waste Detection</a>
+          <a class="button button-outline" href="#how-it-works">See How It Works</a>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-circle circle-one"></div>
+        <div class="hero-circle circle-two"></div>
+        <div class="hero-leaf">🌱</div>
+        <div class="hero-caption">
+          <span class="caption-icon">♻️</span>
+          <span>
+            <strong>Cleaner choices</strong>
+            <small>Start with a photo</small>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="section">
+      <div class="section-heading">
+        <p class="eyebrow">SIMPLE TO TRY</p>
+        <h2>How It Works</h2>
+        <p>Three steps take you from a photo to an AI detection result.</p>
+      </div>
+
+      <div class="steps-grid">
+        <article class="step-card">
+          <div class="step-icon">📷</div>
+          <span class="step-number">01</span>
+          <h3>Choose a Photo</h3>
+          <p>Select a clear image from your device.</p>
+        </article>
+
+        <article class="step-card">
+          <div class="step-icon">🔎</div>
+          <span class="step-number">02</span>
+          <h3>Run Detection</h3>
+          <p>The model analyzes the uploaded image.</p>
+        </article>
+
+        <article class="step-card">
+          <div class="step-icon">🌍</div>
+          <span class="step-number">03</span>
+          <h3>Review the Result</h3>
+          <p>See the objects the model detected in the photo.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="services" class="section services-section">
+      <div class="section-heading">
+        <p class="eyebrow">WHAT THIS PROJECT DEMONSTRATES</p>
+        <h2>Our Services</h2>
+        <p>A visual introduction to the waste detection project.</p>
+      </div>
+
+      <div class="services-grid">
+        <article class="service-card">
+          <div class="service-icon">📷</div>
+          <div class="service-content">
+            <h3>Photo-Based Detection</h3>
+            <p>
+              Upload an image and run it through the project's object detection model.
+            </p>
+            <a href="#detect">Try the detector ↓</a>
+          </div>
+        </article>
+
+        <article class="service-card">
+          <div class="service-icon">🧠</div>
+          <div class="service-content">
+            <h3>AI Model Results</h3>
+            <p>
+              Review the object labels and confidence scores returned by the model.
+            </p>
+            <a href="#detect">View a result ↓</a>
+          </div>
+        </article>
+
+        <article class="service-card">
+          <div class="service-icon">🌱</div>
+          <div class="service-content">
+            <h3>Cleaner Communities</h3>
+            <p>
+              Explore how image detection can be part of a broader waste management project.
+            </p>
+            <a href="#how-it-works">Learn how it works ↓</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="detect" class="detector-section">
+      <div class="detector-intro">
+        <p class="eyebrow">LIVE PROJECT DEMO</p>
+        <h2>Try AI Waste Detection</h2>
+        <p>
+          Choose a JPG, PNG, or WEBP image and submit it for detection.
+          Review the result before using it to make decisions.
+        </p>
+      </div>
+
+      <div class="detector-card">
+        <form method="POST" enctype="multipart/form-data">
+          <label for="image">Choose an image</label>
+          <input
+            id="image"
+            type="file"
+            name="image"
+            accept="image/*"
+            required
+          >
+          <button class="button button-primary" type="submit">
+            Detect Objects
+          </button>
+        </form>
+
+        {% if image %}
+          <div class="result-image">
+            <h3>Uploaded Photo</h3>
+            <img src="{{ image }}" alt="Photo submitted for detection">
+          </div>
+        {% endif %}
+
+        <div class="result-box" aria-live="polite">
+          <h3>Detection Result</h3>
+          <p>{{ result or "Your result will appear here after you submit a photo." }}</p>
+        </div>
+
+        <p class="demo-note">
+          AI results are estimates. The included general model may not identify waste reliably.
+        </p>
+      </div>
     </section>
   </main>
+
+  <footer class="footer">
+    <a class="brand footer-brand" href="#home">
+      <span class="brand-icon">🌿</span>
+      <span>Clean City</span>
+    </a>
+    <p>AI Waste Detection · Final Year Project</p>
+  </footer>
+
 </body>
 </html>
