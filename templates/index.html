@@ -1,183 +1,94 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#17633f">
-  <title>Clean City | AI Waste Detection</title>
+  <title>Clean City | Smart Waste Management</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-
   <header class="topbar">
-    <a class="brand" href="#home">
-      <span class="brand-icon">🌿</span>
-      <span>Clean City</span>
+    <a class="brand" href="#top" aria-label="Clean City home">
+      <span class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" role="img">
+          <path d="M24 8c-9 3-14 10-13 19 8 1 15-3 18-11 2 8-2 15-10 20 9 2 18-4 20-14 1-7-4-12-15-14Z" fill="currentColor"/>
+          <path d="M13 36c5-7 10-11 18-16" fill="none" stroke="#17633f" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span>Clean<span class="brand-light">City</span></span>
     </a>
 
-    <nav class="navigation" aria-label="Main navigation">
+    <nav class="navigation" id="publicNav" aria-label="Main navigation">
       <a href="#how-it-works">How It Works</a>
       <a href="#services">Services</a>
-      <a href="#detect">Waste Detector</a>
+      <a href="#impact">Our Impact</a>
     </nav>
 
-    <a class="nav-button" href="#detect">Try the Demo</a>
+    <a class="nav-button" id="signInLink" href="#signin">Sign In</a>
+    <div id="who" class="user-label"></div>
   </header>
 
-  <main id="home">
-    <section class="hero">
-      <div class="hero-content">
-        <p class="eyebrow">COMMUNITY-POWERED CLEANER STREETS</p>
-        <h1>Smarter Waste Detection for a Cleaner City</h1>
-        <p class="hero-description">
-          Upload a photo and let the AI model identify objects. This project
-          demonstrates how technology can support better waste awareness.
-        </p>
-        <div class="hero-actions">
-          <a class="button button-light" href="#detect">Try Waste Detection</a>
-          <a class="button button-outline" href="#how-it-works">See How It Works</a>
-        </div>
-      </div>
-
-      <div class="hero-art" aria-hidden="true">
-        <div class="hero-circle circle-one"></div>
-        <div class="hero-circle circle-two"></div>
-        <div class="hero-leaf">🌱</div>
-        <div class="hero-caption">
-          <span class="caption-icon">♻️</span>
-          <span>
-            <strong>Cleaner choices</strong>
-            <small>Start with a photo</small>
-          </span>
-        </div>
-      </div>
-    </section>
-
-    <section id="how-it-works" class="section">
-      <div class="section-heading">
-        <p class="eyebrow">SIMPLE TO TRY</p>
-        <h2>How It Works</h2>
-        <p>Three steps take you from a photo to an AI detection result.</p>
-      </div>
-
-      <div class="steps-grid">
-        <article class="step-card">
-          <div class="step-icon">📷</div>
-          <span class="step-number">01</span>
-          <h3>Choose a Photo</h3>
-          <p>Select a clear image from your device.</p>
-        </article>
-
-        <article class="step-card">
-          <div class="step-icon">🔎</div>
-          <span class="step-number">02</span>
-          <h3>Run Detection</h3>
-          <p>The model analyzes the uploaded image.</p>
-        </article>
-
-        <article class="step-card">
-          <div class="step-icon">🌍</div>
-          <span class="step-number">03</span>
-          <h3>Review the Result</h3>
-          <p>See the objects the model detected in the photo.</p>
-        </article>
-      </div>
-    </section>
-
-    <section id="services" class="section services-section">
-      <div class="section-heading">
-        <p class="eyebrow">WHAT THIS PROJECT DEMONSTRATES</p>
-        <h2>Our Services</h2>
-        <p>A visual introduction to the waste detection project.</p>
-      </div>
-
-      <div class="services-grid">
-        <article class="service-card">
-          <div class="service-icon">📷</div>
-          <div class="service-content">
-            <h3>Photo-Based Detection</h3>
-            <p>
-              Upload an image and run it through the project's object detection model.
-            </p>
-            <a href="#detect">Try the detector ↓</a>
+  <main id="top">
+    <div id="landing">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">A CLEANER CITY STARTS TOGETHER</p>
+          <h1>Smarter waste management for a <span>greener tomorrow.</span></h1>
+          <p class="hero-description">
+            Report overflowing waste, connect it with a nearby collection team,
+            and keep track from the first photo to the final cleanup.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-light" href="#signin">Get Started <span aria-hidden="true">→</span></a>
+            <a class="button button-outline" href="#how-it-works">Explore the process</a>
           </div>
-        </article>
-
-        <article class="service-card">
-          <div class="service-icon">🧠</div>
-          <div class="service-content">
-            <h3>AI Model Results</h3>
-            <p>
-              Review the object labels and confidence scores returned by the model.
-            </p>
-            <a href="#detect">View a result ↓</a>
-          </div>
-        </article>
-
-        <article class="service-card">
-          <div class="service-icon">🌱</div>
-          <div class="service-content">
-            <h3>Cleaner Communities</h3>
-            <p>
-              Explore how image detection can be part of a broader waste management project.
-            </p>
-            <a href="#how-it-works">Learn how it works ↓</a>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section id="detect" class="detector-section">
-      <div class="detector-intro">
-        <p class="eyebrow">LIVE PROJECT DEMO</p>
-        <h2>Try AI Waste Detection</h2>
-        <p>
-          Choose a JPG, PNG, or WEBP image and submit it for detection.
-          Review the result before using it to make decisions.
-        </p>
-      </div>
-
-      <div class="detector-card">
-        <form method="POST" enctype="multipart/form-data">
-          <label for="image">Choose an image</label>
-          <input
-            id="image"
-            type="file"
-            name="image"
-            accept="image/*"
-            required
-          >
-          <button class="button button-primary" type="submit">
-            Detect Objects
-          </button>
-        </form>
-
-        {% if image %}
-          <div class="result-image">
-            <h3>Uploaded Photo</h3>
-            <img src="{{ image }}" alt="Photo submitted for detection">
-          </div>
-        {% endif %}
-
-        <div class="result-box" aria-live="polite">
-          <h3>Detection Result</h3>
-          <p>{{ result or "Your result will appear here after you submit a photo." }}</p>
+          <div class="hero-note"><span class="live-dot"></span> Community reports · AI assisted · GPS enabled</div>
         </div>
 
-        <p class="demo-note">
-          AI results are estimates. The included general model may not identify waste reliably.
-        </p>
-      </div>
-    </section>
-  </main>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="hero-mark">
+            <svg viewBox="0 0 120 120">
+              <path d="M60 18C39 25 27 42 30 61c18 3 34-6 41-23 4 18-5 33-22 43 22 5 42-10 46-34 3-16-9-27-35-29Z" fill="currentColor"/>
+              <path d="M34 91c13-19 25-29 44-40" fill="none" stroke="#1b6b42" stroke-width="5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="floating-card"><span class="float-icon">♻</span><span><strong>Small actions.</strong><br><small>Cleaner neighbourhoods.</small></span></div>
+          <div class="floating-badge">GPS <span>●</span> AI</div>
+        </div>
+      </section>
 
-  <footer class="footer">
-    <a class="brand footer-brand" href="#home">
-      <span class="brand-icon">🌿</span>
-      <span>Clean City</span>
-    </a>
-    <p>AI Waste Detection · Final Year Project</p>
-  </footer>
+      <section id="how-it-works" class="section process-section">
+        <div class="section-heading">
+          <p class="eyebrow">FROM REPORT TO CLEANUP</p>
+          <h2>How It Works</h2>
+          <p>One connected process helps teams respond and residents follow progress.</p>
+        </div>
+        <div class="process-grid">
+          <article class="process-card">
+            <span class="step-number">01</span><span class="process-icon">📍</span>
+            <h3>Report a problem</h3>
+            <p>Submit a photo, description, and GPS location for overflowing waste.</p>
+          </article>
+          <article class="process-card">
+            <span class="step-number">02</span><span class="process-icon">🧠</span>
+            <h3>Review and assign</h3>
+            <p>AI assists with image review while the municipality assigns a nearby worker.</p>
+          </article>
+          <article class="process-card">
+            <span class="step-number">03</span><span class="process-icon">🚛</span>
+            <h3>Collect and confirm</h3>
+            <p>Workers follow suggested stops and upload a photo when collection is complete.</p>
+          </article>
+        </div>
+      </section>
 
-</body>
-</html>
+      <section id="services" class="section services-section">
+        <div class="section-heading">
+          <p class="eyebrow">TOOLS FOR A CLEANER CITY</p>
+          <h2>Our Services</h2>
+          <p>Bring reports, collection teams, and smart-bin signals into one place.</p>
+        </div>
+        <div class="services
