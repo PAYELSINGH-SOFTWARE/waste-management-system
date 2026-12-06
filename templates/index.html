@@ -91,4 +91,322 @@
           <h2>Our Services</h2>
           <p>Bring reports, collection teams, and smart-bin signals into one place.</p>
         </div>
-        <div class="services
+        <div class="services-grid">
+          <article class="service-card">
+            <div class="service-icon"><span>📷</span></div>
+            <div class="service-body"><h3>AI Waste Detection</h3><p>Analyze submitted photos with an object-detection model to support report review.</p><a href="#signin">Learn More <span>→</span></a></div>
+          </article>
+          <article class="service-card">
+            <div class="service-icon"><span>📍</span></div>
+            <div class="service-body"><h3>GPS Complaints</h3><p>Attach location to reports so municipal teams can find collection points.</p><a href="#signin">Learn More <span>→</span></a></div>
+          </article>
+          <article class="service-card">
+            <div class="service-icon"><span>🗑️</span></div>
+            <div class="service-body"><h3>Smart Bin Collection</h3><p>Turn high fill-level sensor readings into collection jobs for the team.</p><a href="#signin">Learn More <span>→</span></a></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="impact" class="impact-band">
+        <div><p class="eyebrow">BETTER VISIBILITY, BETTER SERVICE</p><h2>Every report can move a cleanup forward.</h2></div>
+        <a class="button button-light" href="#signin">Open the dashboard <span aria-hidden="true">→</span></a>
+      </section>
+
+      <section id="signin" class="signin-section">
+        <div class="signin-copy"><p class="eyebrow">WELCOME TO CLEAN CITY</p><h2>Sign in to continue</h2><p>Choose the demo role that matches how you want to explore the system.</p></div>
+        <section id="login" class="login-card">
+          <label for="email">Email</label>
+          <input id="email" type="email" value="citizen@example.com" autocomplete="username">
+          <label for="password">Password</label>
+          <input id="password" type="password" value="demo1234" autocomplete="current-password">
+          <button class="button button-primary" onclick="login()">Sign In</button>
+          <p class="demo-hint">Demo password: <strong>demo1234</strong></p>
+          <span id="loginMsg" role="status"></span>
+        </section>
+      </section>
+    </div>
+
+    <section id="app" class="dashboard hidden">
+      <div class="dashboard-heading"><p class="eyebrow">CLEAN CITY WORKSPACE</p><h1>Your Dashboard</h1><p>Reports, assignments, and collection updates in one place.</p></div>
+
+      <section id="citizen" class="workspace-card hidden">
+        <div class="workspace-title"><span class="mini-icon">📍</span><div><p class="eyebrow">CITIZEN</p><h2>Report overflowing waste</h2></div></div>
+        <label for="photo">Photo</label>
+        <input id="photo" type="file" accept="image/*" capture="environment">
+        <div class="form-grid">
+          <div><label for="description">Description</label><textarea id="description" placeholder="What needs collection?"></textarea><label for="priority">Urgency</label><select id="priority"><option value="1">Low</option><option value="2" selected>Medium</option><option value="3">High / urgent</option></select></div>
+          <div><label for="location">Street or landmark</label><input id="location" placeholder="Street / landmark"><label>GPS coordinates</label><div class="coords"><input id="lat" type="number" step="any" placeholder="Latitude"><input id="lon" type="number" step="any" placeholder="Longitude"></div><button class="button button-secondary" onclick="getLocation()">Use my GPS</button></div>
+        </div>
+        <button class="button button-primary" onclick="submitReport()">Submit Report</button><span id="reportMsg" role="status"></span>
+      </section>
+
+      <section id="municipality" class="workspace-card hidden">
+        <div class="workspace-title"><span class="mini-icon">🏙️</span><div><p class="eyebrow">MUNICIPALITY</p><h2>Operations overview</h2></div></div>
+        <p class="muted">Assign reports to nearby available workers. Workers need to share their location first.</p>
+        <div id="metrics" class="metrics-grid"></div>
+      </section>
+
+      <section id="worker" class="workspace-card hidden">
+        <div class="workspace-title"><span class="mini-icon">🚛</span><div><p class="eyebrow">WORKER</p><h2>Collection jobs</h2></div></div>
+        <button class="button button-secondary" onclick="shareWorkerLocation()">Update my location</button>
+        <button class="button button-primary" onclick="optimizeRoute()">Plan my route</button>
+        <div id="route" class="route-result"></div>
+      </section>
+
+      <section class="workspace-card">
+        <div class="workspace-title"><span class="mini-icon">♻️</span><div><p class="eyebrow">LIVE WORK QUEUE</p><h2>Waste reports and bin jobs</h2></div></div>
+        <div id="reports">Loading…</div>
+      </section>
+      <button class="button button-secondary" onclick="logout()">Sign Out</button>
+    </section>
+  </main>
+
+  <footer class="footer"><a class="brand footer-brand" href="#top"><span class="brand-icon">🌿</span><span>Clean<span class="brand-light">City</span></span></a><p>Cleaner streets start with connected communities.</p></footer>
+
+<script>
+let me = null;
+const $ = id => document.getElementById(id);
+
+async function api(url, opts = {}) {
+  const response = await fetch(url, { ...opts, headers: { ...(opts.headers || {}) } });
+  const data = await response.json();
+  if (!response.ok) throw Error(data.error || "Request failed");
+  return data;
+}
+
+function msg(id, text, className = "") {
+  $(id).textContent = text;
+  $(id).className = className;
+}
+
+async function login() {
+  try {
+    me = await api("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: $("email").value, password: $("password").value })
+    });
+    show();
+    await load();
+  } catch (error) {
+    msg("loginMsg", error.message, "error");
+  }
+}
+
+async function logout() {
+  await fetch("/api/logout", { method: "POST" });
+  location.reload();
+}
+
+function show() {
+  $("landing").classList.add("hidden");
+  $("publicNav").classList.add("hidden");
+  $("signInLink").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("who").textContent = me.name + " · " + me.role;
+  for (const role of ["citizen", "municipality", "worker"]) {
+    const section = $(role);
+    if (section) {
+      section.classList.toggle("hidden", me.role !== role);
+    }
+  }
+}
+
+async function boot() {
+  try {
+    me = await api("/api/me");
+    show();
+    await load();
+  } catch {
+    // No active login; show the public landing page.
+  }
+}
+
+function getLocation() {
+  if (!navigator.geolocation) return alert("GPS is unavailable in this browser.");
+  navigator.geolocation.getCurrentPosition(position => {
+    $("lat").value = position.coords.latitude;
+    $("lon").value = position.coords.longitude;
+  }, error => alert(error.message), { enableHighAccuracy: true, timeout: 10000 });
+}
+
+async function submitReport() {
+  const photo = $("photo").files[0];
+  if (!photo) return msg("reportMsg", "Choose a photo first.", "error");
+  const form = new FormData();
+  form.append("photo", photo);
+  form.append("description", $("description").value);
+  form.append("location", $("location").value);
+  form.append("latitude", $("lat").value);
+  form.append("longitude", $("lon").value);
+  form.append("priority", $("priority").value);
+
+  try {
+    const result = await api("/api/reports", { method: "POST", body: form });
+    msg("reportMsg", result.possible_duplicate_of
+      ? "Submitted. Similar open report #" + result.possible_duplicate_of
+      : "Report #" + result.id + " submitted.",
+      result.possible_duplicate_of ? "error" : "success");
+    $("description").value = "";
+    $("photo").value = "";
+    await load();
+  } catch (error) {
+    msg("reportMsg", error.message, "error");
+  }
+}
+
+function shareWorkerLocation() {
+  if (!navigator.geolocation) return alert("GPS is unavailable in this browser.");
+  navigator.geolocation.getCurrentPosition(async position => {
+    try {
+      await api("/api/workers/location", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ latitude: position.coords.latitude, longitude: position.coords.longitude })
+      });
+      alert("Worker location updated.");
+      await load();
+    } catch (error) {
+      alert(error.message);
+    }
+  }, error => alert(error.message));
+}
+
+async function optimizeRoute() {
+  try {
+    const data = await api("/api/workers/route");
+    const box = $("route");
+    box.replaceChildren();
+    if (!data.stops.length) {
+      box.textContent = "No assigned stops to route.";
+      return;
+    }
+    const note = document.createElement("p");
+    note.textContent = "Suggested order uses straight-line distance; Google Maps supplies driving directions.";
+    box.appendChild(note);
+    const list = document.createElement("ol");
+    for (const stop of data.stops) {
+      const item = document.createElement("li");
+      const title = stop.source_type === "sensor" ? "Smart bin " + stop.bin_id : "Report #" + stop.id;
+      item.textContent = title + " — " + (stop.location || stop.description) + " (" + stop.distance_from_previous_km + " km from previous stop)";
+      list.appendChild(item);
+    }
+    box.appendChild(list);
+    const link = document.createElement("a");
+    link.href = data.maps_url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "Open route in Google Maps";
+    box.appendChild(link);
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+async function assign(reportId, workerId) {
+  try {
+    await api("/api/reports/" + reportId + "/assign", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ worker_id: Number(workerId) || null })
+    });
+    await load();
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+async function updateStatus(reportId, status) {
+  try {
+    await api("/api/reports/" + reportId + "/status", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status })
+    });
+    await load();
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+async function uploadProof(reportId, input) {
+  const photo = input.files[0];
+  if (!photo) return;
+  const form = new FormData();
+  form.append("photo", photo);
+  try {
+    await api("/api/reports/" + reportId + "/complete", { method: "POST", body: form });
+    await load();
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+async function load() {
+  try {
+    const data = await api("/api/reports");
+    const workers = me.role === "municipality" ? await api("/api/workers") : { workers: [] };
+    if (me.role === "municipality") {
+      const stats = await api("/api/analytics");
+      $("metrics").innerHTML =
+        `<article class="metric"><span>Open jobs</span><strong>${stats.open}</strong></article>` +
+        `<article class="metric"><span>Overdue</span><strong>${stats.overdue}</strong></article>` +
+        `<article class="metric"><span>Possible duplicates</span><strong>${stats.duplicates}</strong></article>` +
+        `<article class="metric"><span>Average completion</span><strong>${stats.average_completion_hours ?? "—"} h</strong></article>`;
+    }
+
+    const box = $("reports");
+    box.replaceChildren();
+    if (!data.reports.length) {
+      box.textContent = "No reports yet.";
+      return;
+    }
+
+    for (const report of data.reports) {
+      const item = document.createElement("article");
+      item.className = "report-row";
+      let actions = "";
+
+      if (me.role === "municipality" && report.status === "pending_review") {
+        const options = workers.workers.map(worker =>
+          `<option value="${worker.id}">${escapeHtml(worker.name)}</option>`
+        ).join("");
+        actions = `<div class="report-actions">
+          <select id="worker-${report.id}"><option value="">Choose worker</option>${options}</select>
+          <button class="button button-primary" onclick="assign(${report.id}, document.getElementById('worker-${report.id}').value)">Assign</button>
+          <button class="button button-secondary" onclick="assign(${report.id}, '')">Auto-assign nearest</button>
+        </div>`;
+      }
+
+      if (me.role === "worker" && report.worker_id === me.id && report.status === "assigned") {
+        actions = `<button class="button button-primary" onclick="updateStatus(${report.id}, 'in_progress')">Start collection</button>`;
+      }
+
+      if (me.role === "worker" && report.worker_id === me.id && report.status === "in_progress") {
+        actions = `<label>After-collection photo</label><input type="file" accept="image/*" onchange="uploadProof(${report.id}, this)">`;
+      }
+
+      const beforePhoto = report.photo ? `<a href="${report.photo}" target="_blank" rel="noopener">Before photo</a>` : "";
+      const proofPhoto = report.proof_photo ? `<a href="${report.proof_photo}" target="_blank" rel="noopener">Completion proof</a>` : "";
+
+      item.innerHTML = `<div class="report-top"><strong>#${report.id} · ${escapeHtml(report.description || "Waste report")}</strong><span class="status-pill">${escapeHtml(report.status)}</span></div>
+        <p>${escapeHtml(report.location || "Location not provided")} · ${report.latitude}, ${report.longitude}</p>
+        <p class="photo-links">${beforePhoto} ${proofPhoto}</p>
+        <small>Source: ${escapeHtml(report.source_type || "citizen")} · Priority: ${escapeHtml(report.priority_label)} · Due: ${escapeHtml(report.due_at || "not set")}${report.possible_duplicate_of ? " · Possible duplicate of #" + report.possible_duplicate_of : ""}<br>AI: ${escapeHtml(report.ai_label || "pending/manual review")} · Worker: ${escapeHtml(report.worker_name || "unassigned")}</small>${actions}`;
+      box.appendChild(item);
+    }
+  } catch (error) {
+    $("reports").textContent = error.message;
+  }
+}
+
+boot();
+</script>
+</body>
+</html>
