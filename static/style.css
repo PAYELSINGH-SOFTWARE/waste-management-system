@@ -1,0 +1,116 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --green: #247348;
+  --dark-green: #174b32;
+  --light-green: #e8f3e9;
+  --cream: #f6f7ef;
+  --text: #243128;
+  --muted: #657368;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: 1px 0 40px;
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(circle at 10% 12%, #dcedc9 0, transparent 25%),
+    radial-gradient(circle at 90% 85%, #d9eddf 0, transparent 28%),
+    var(--cream);
+}
+
+.container {
+  position: relative;
+  width: min(500px, calc(100% - 32px));
+  margin: 55px auto;
+  padding: 30px;
+  overflow: hidden;
+  text-align: center;
+  background: #fff;
+  border: 1px solid #dce8dd;
+  border-top: 6px solid var(--green);
+  border-radius: 20px;
+  box-shadow: 0 18px 45px rgba(23, 75, 50, 0.14);
+}
+
+.container::before {
+  content: "🌿";
+  display: grid;
+  width: 66px;
+  height: 66px;
+  margin: 0 auto 14px;
+  place-items: center;
+  background: var(--light-green);
+  border: 1px solid #d5e9d5;
+  border-radius: 22px;
+  font-size: 36px;
+}
+
+h1,
+h2 {
+  margin: 0 0 14px;
+  color: var(--dark-green);
+}
+
+p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+input,
+textarea,
+select {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  padding: 12px 14px;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid #cad9cd;
+  border-radius: 10px;
+  font: inherit;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(36, 115, 72, 0.14);
+}
+
+button {
+  padding: 12px 20px;
+  color: #fff;
+  background: var(--green);
+  border: none;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+button:hover {
+  background: var(--dark-green);
+  transform: translateY(-2px);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 20px auto 0;
+  border-radius: 12px;
+}
+
+@media (max-width: 600px) {
+  .container {
+    margin: 24px auto;
+    padding: 22px 18px;
+  }
+}

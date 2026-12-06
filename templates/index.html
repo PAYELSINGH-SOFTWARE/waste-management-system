@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174b32">
+  <title>AI Waste Detection | Clean City</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="container">
+    <h1>AI Waste Detection System</h1>
+
+    <p>Upload a photo of waste to identify it and help keep your neighbourhood clean.</p>
+
+    <form method="POST" enctype="multipart/form-data">
+      <label for="image">Choose a waste photo</label>
+      <input
+        id="image"
+        type="file"
+        name="image"
+        accept="image/*"
+        required
+      >
+      <button type="submit">Detect Waste</button>
+    </form>
+
+    {% if image %}
+      <section aria-live="polite">
+        <h2>Your uploaded photo</h2>
+        <img src="{{ image }}" alt="Uploaded waste photo">
+      </section>
+    {% endif %}
+
+    <section aria-live="polite">
+      <h2>Detection result</h2>
+      <p>{{ result or "Upload a photo to see the detection result." }}</p>
+    </section>
+  </main>
+</body>
+</html>
