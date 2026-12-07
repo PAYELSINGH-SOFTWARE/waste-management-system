@@ -7,7 +7,8 @@ from functools import wraps
 from pathlib import Path
 from urllib.parse import urlencode
 
-from flask import Flask, jsonify, render_template, request, session
+from flask import Flask, jsonify, redirect, render_template, request, session
+from PIL import Image
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
@@ -25,6 +26,7 @@ app.secret_key = os.environ.get(
     "local-dev-" + secrets.token_hex(24),
 )
 app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024
+waste_classifier = None
 
 
 def now():
@@ -173,33 +175,61 @@ def save_image(upload, prefix):
     return "/uploads/" + filename
 
 
-def classify(image_url):
-    """Optional Ultralytics hook. YOLO_MODEL can point to a waste-trained model."""
-    model_path = os.environ.get("YOLO_MODEL", str(ROOT / "yolov8n.pt"))
+def load_waste_classifier():
+    global waste_classifier
 
-    if not Path(model_path).exists():
-        return None, None
+    configured_model = os.environ.get("YOLO_MODEL", str(ROOT / "best.pt"))
+    model_path = Path(configured_model)
+    if not model_path.is_absolute():
+        model_path = ROOT / model_path
 
-    try:
+    if not model_path.exists():
+        return None
+
+    if waste_classifier is None:
         from ultralytics import YOLO
+        waste_classifier = YOLO(str(model_path))
 
-        image_path = ROOT / image_url.lstrip("/")
-        result = YOLO(model_path)(str(image_path), verbose=False)[0]
+    return waste_classifier
 
-        if not len(result.boxes):
-            return "no_detection", 0.0
 
-        best_index = int(result.boxes.conf.argmax())
-        class_index = int(result.boxes.cls[best_index])
+def predict_waste(image):
+    try:
+        model = load_waste_classifier()
+        if model is None:
+            return "model_missing", None
 
-        return (
-            str(result.names[class_index]),
-            round(float(result.boxes.conf[best_index]), 4),
-        )
+        result = model(image, verbose=False)[0]
+        if result.probs is None:
+            return "classification_model_required", None
 
+        class_index = int(result.probs.top1)
+        confidence = float(result.probs.top1conf)
+        label = str(result.names[class_index]).lower().replace("_", " ")
+
+        if confidence < 0.60:
+            label = "mixed / unclear"
+        elif label == "wet":
+            label = "wet waste"
+        elif label == "dry":
+            label = "dry waste"
+        elif label == "mixed":
+            label = "mixed / unclear"
+
+        return label, round(confidence, 4)
     except Exception as error:
-        app.logger.warning("AI detection unavailable: %s", error)
-        return None, None
+        app.logger.warning("Waste detection unavailable: %s", error)
+        return "detection_unavailable", None
+
+
+def classify(image_url):
+    image_path = ROOT / image_url.lstrip("/")
+    try:
+        with Image.open(image_path) as image:
+            return predict_waste(image.convert("RGB"))
+    except Exception as error:
+        app.logger.warning("Could not read report image: %s", error)
+        return "detection_unavailable", None
 
 
 def distance_km(lat1, lon1, lat2, lon2):
@@ -222,11 +252,41 @@ def home():
     return render_template("index.html")
 
 
+@app.get("/login")
+def login_page():
+    if current_user():
+        return redirect("/")
+    return render_template("login.html")
+
+
 @app.get("/uploads/<path:name>")
 def uploaded_file(name):
     from flask import send_from_directory
 
     return send_from_directory(UPLOADS, name)
+
+
+@app.post("/api/live-detect")
+@require("citizen")
+def live_detect():
+    frame = request.files.get("frame")
+    if not frame:
+        return jsonify(error="No camera frame received."), 400
+
+    try:
+        with Image.open(frame.stream) as image:
+            label, confidence = predict_waste(image.convert("RGB"))
+    except Exception:
+        return jsonify(error="Could not read the camera frame."), 400
+
+    if label in (
+        "model_missing",
+        "classification_model_required",
+        "detection_unavailable",
+    ):
+        return jsonify(error=label), 503
+
+    return jsonify(label=label, confidence=confidence)
 
 
 @app.post("/api/login")
@@ -245,6 +305,11 @@ def login():
         data.get("password", ""),
     ):
         return jsonify(error="Invalid email or password."), 401
+
+    
+    requested_role = data.get("role")
+    if requested_role and requested_role != user["role"]:
+        return jsonify(error="That account does not belong to the selected role."), 403
 
     session.clear()
     session["uid"] = user["id"]
@@ -936,3 +1001,4 @@ if os.environ.get("SEED_DEMO") == "1":
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=False)
+

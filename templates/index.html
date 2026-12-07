@@ -25,7 +25,7 @@
       <a href="#impact">Our Impact</a>
     </nav>
 
-    <a class="nav-button" id="signInLink" href="#signin">Sign In</a>
+    <a class="nav-button" id="signInLink" href="/login">Sign In</a>
     <div id="who" class="user-label"></div>
   </header>
 
@@ -40,7 +40,7 @@
             and keep track from the first photo to the final cleanup.
           </p>
           <div class="hero-actions">
-            <a class="button button-light" href="#signin">Get Started <span aria-hidden="true">→</span></a>
+            <a class="button button-light" href="/login">Get Started <span aria-hidden="true">→</span></a>
             <a class="button button-outline" href="#how-it-works">Explore the process</a>
           </div>
           <div class="hero-note"><span class="live-dot"></span> Community reports · AI assisted · GPS enabled</div>
@@ -94,22 +94,22 @@
         <div class="services-grid">
           <article class="service-card">
             <div class="service-icon"><span>📷</span></div>
-            <div class="service-body"><h3>AI Waste Detection</h3><p>Analyze submitted photos with an object-detection model to support report review.</p><a href="#signin">Learn More <span>→</span></a></div>
+            <div class="service-body"><h3>AI Waste Detection</h3><p>Analyze submitted photos with an object-detection model to support report review.</p><a href="/login">Learn More <span>→</span></a></div>
           </article>
           <article class="service-card">
             <div class="service-icon"><span>📍</span></div>
-            <div class="service-body"><h3>GPS Complaints</h3><p>Attach location to reports so municipal teams can find collection points.</p><a href="#signin">Learn More <span>→</span></a></div>
+            <div class="service-body"><h3>GPS Complaints</h3><p>Attach location to reports so municipal teams can find collection points.</p><a href="/login">Learn More <span>→</span></a></div>
           </article>
           <article class="service-card">
             <div class="service-icon"><span>🗑️</span></div>
-            <div class="service-body"><h3>Smart Bin Collection</h3><p>Turn high fill-level sensor readings into collection jobs for the team.</p><a href="#signin">Learn More <span>→</span></a></div>
+            <div class="service-body"><h3>Smart Bin Collection</h3><p>Turn high fill-level sensor readings into collection jobs for the team.</p><a href="/login">Learn More <span>→</span></a></div>
           </article>
         </div>
       </section>
 
       <section id="impact" class="impact-band">
         <div><p class="eyebrow">BETTER VISIBILITY, BETTER SERVICE</p><h2>Every report can move a cleanup forward.</h2></div>
-        <a class="button button-light" href="#signin">Open the dashboard <span aria-hidden="true">→</span></a>
+        <a class="button button-light" href="/login">Open the dashboard <span aria-hidden="true">→</span></a>
       </section>
 
       <section id="signin" class="signin-section">
@@ -133,6 +133,14 @@
         <div class="workspace-title"><span class="mini-icon">📍</span><div><p class="eyebrow">CITIZEN</p><h2>Report overflowing waste</h2></div></div>
         <label for="photo">Photo</label>
         <input id="photo" type="file" accept="image/*" capture="environment">
+        <div class="live-camera">
+          <video id="liveVideo" autoplay playsinline muted></video>
+          <div>
+            <button type="button" class="button button-primary" onclick="startLiveDetection()">Start Live Detection</button>
+            <button type="button" class="button button-secondary" onclick="stopLiveDetection()">Stop Camera</button>
+            <p id="liveResult" aria-live="polite">Camera is off. You can submit a camera frame without choosing a file.</p>
+          </div>
+        </div>
         <div class="form-grid">
           <div><label for="description">Description</label><textarea id="description" placeholder="What needs collection?"></textarea><label for="priority">Urgency</label><select id="priority"><option value="1">Low</option><option value="2" selected>Medium</option><option value="3">High / urgent</option></select></div>
           <div><label for="location">Street or landmark</label><input id="location" placeholder="Street / landmark"><label>GPS coordinates</label><div class="coords"><input id="lat" type="number" step="any" placeholder="Latitude"><input id="lon" type="number" step="any" placeholder="Longitude"></div><button class="button button-secondary" onclick="getLocation()">Use my GPS</button></div>
@@ -194,6 +202,7 @@ async function login() {
 }
 
 async function logout() {
+  stopLiveDetection();
   await fetch("/api/logout", { method: "POST" });
   location.reload();
 }
@@ -230,11 +239,81 @@ function getLocation() {
   }, error => alert(error.message), { enableHighAccuracy: true, timeout: 10000 });
 }
 
+let liveStream = null;
+let liveTimer = null;
+let liveBusy = false;
+let latestLiveFrame = null;
+
+async function startLiveDetection() {
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error("Camera access is unavailable in this browser.");
+    }
+
+    liveStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment" },
+      audio: false
+    });
+
+    $("liveVideo").srcObject = liveStream;
+    await $("liveVideo").play();
+    $("liveResult").textContent = "Camera started. Detecting…";
+    liveTimer = setInterval(sendLiveFrame, 2000);
+  } catch (error) {
+    $("liveResult").textContent = "Camera error: " + error.message;
+  }
+}
+
+async function sendLiveFrame() {
+  const video = $("liveVideo");
+  if (liveBusy || !liveStream || !video.videoWidth) return;
+
+  liveBusy = true;
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = 480;
+    canvas.height = Math.round(480 * video.videoHeight / video.videoWidth);
+    canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    const blob = await new Promise(resolve =>
+      canvas.toBlob(resolve, "image/jpeg", 0.75)
+    );
+    if (!blob) throw new Error("Could not capture a camera frame.");
+
+    latestLiveFrame = blob;
+    const form = new FormData();
+    form.append("frame", blob, "camera-frame.jpg");
+    const result = await api("/api/live-detect", { method: "POST", body: form });
+    $("liveResult").textContent = "Detected: " + result.label + " (" +
+      (result.confidence * 100).toFixed(1) + "% confidence)";
+  } catch (error) {
+    $("liveResult").textContent = "Detection error: " + error.message;
+  } finally {
+    liveBusy = false;
+  }
+}
+
+function stopLiveDetection() {
+  if (liveTimer) {
+    clearInterval(liveTimer);
+    liveTimer = null;
+  }
+  if (liveStream) {
+    liveStream.getTracks().forEach(track => track.stop());
+    liveStream = null;
+  }
+  const video = $("liveVideo");
+  if (video) video.srcObject = null;
+  $("liveResult").textContent = "Camera is off.";
+}
+
 async function submitReport() {
   const photo = $("photo").files[0];
-  if (!photo) return msg("reportMsg", "Choose a photo first.", "error");
+  if (!photo && !latestLiveFrame) {
+    return msg("reportMsg", "Choose a photo or start live detection and wait for a camera frame.", "error");
+  }
   const form = new FormData();
-  form.append("photo", photo);
+  form.append("photo", photo || latestLiveFrame, photo ? photo.name : "live-camera.jpg");
   form.append("description", $("description").value);
   form.append("location", $("location").value);
   form.append("latitude", $("lat").value);

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17633f">
+  <title>Sign In | Clean City</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body { min-height: 100vh; display: flex; flex-direction: column; }
+    .login-main {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 48px 20px;
+      background: radial-gradient(circle at 85% 15%, #dcebd9, transparent 30%), var(--cream);
+    }
+    .login-wrap { width: min(100%, 440px); }
+    .login-card { padding: 32px; }
+    .login-card h1 { margin: 0; color: var(--forest); font-size: 30px; }
+    .login-intro { margin: 8px 0 22px; color: var(--muted); }
+    .login-card .button { width: 100%; margin-top: 20px; }
+    .message { display: block; min-height: 24px; margin-top: 12px; font-size: 14px; }
+    .back-link { display: inline-block; margin-top: 18px; color: var(--green); font-weight: 700; }
+    @media (max-width: 520px) {
+      .topbar { padding: 0 16px; }
+      .navigation { display: none; }
+      .login-card { padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Clean City home">
+      <span class="brand-icon" aria-hidden="true">♻</span>
+      <span>Clean<span class="brand-light">City</span></span>
+    </a>
+    <a class="nav-button" href="/">Home</a>
+  </header>
+
+  <main class="login-main">
+    <div class="login-wrap">
+      <section class="login-card" aria-labelledby="loginTitle">
+        <p class="eyebrow">CLEAN CITY WORKSPACE</p>
+        <h1 id="loginTitle">Welcome back</h1>
+        <p class="login-intro">Sign in with your account to continue.</p>
+
+        <form id="loginForm">
+          <label for="role">Sign in as</label>
+          <select id="role" name="role" required>
+            <option value="citizen">Citizen</option>
+            <option value="worker">Collection worker</option>
+            <option value="municipality">Municipality</option>
+          </select>
+
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email"
+                 autocomplete="username" placeholder="you@example.com" required>
+
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password"
+                 autocomplete="current-password" placeholder="Enter your password" required>
+
+          <button id="submitButton" class="button button-primary" type="submit">
+            Sign In
+          </button>
+          <span id="loginMessage" class="message" role="status" aria-live="polite"></span>
+        </form>
+
+        <p class="demo-hint">Demo accounts use the password <strong>demo1234</strong>.</p>
+      </section>
+      <a class="back-link" href="/">← Back to Clean City home</a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>♻ CleanCity</span>
+    <span>Cleaner streets start with connected communities.</span>
+  </footer>
+
+  <script>
+    const form = document.getElementById("loginForm");
+    const message = document.getElementById("loginMessage");
+    const submitButton = document.getElementById("submitButton");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.textContent = "Signing in…";
+      message.className = "message";
+      submitButton.disabled = true;
+
+      try {
+        const response = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            role: document.getElementById("role").value,
+            email: document.getElementById("email").value.trim(),
+            password: document.getElementById("password").value
+          })
+        });
+
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Sign in failed.");
+        window.location.href = "/";
+      } catch (error) {
+        message.textContent = error.message;
+        message.classList.add("error");
+        submitButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
