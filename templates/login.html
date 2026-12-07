@@ -7,7 +7,12 @@
   <title>Sign In | Clean City</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <style>
-    body { min-height: 100vh; display: flex; flex-direction: column; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
     .login-main {
       flex: 1;
       display: grid;
@@ -15,17 +20,57 @@
       padding: 48px 20px;
       background: radial-gradient(circle at 85% 15%, #dcebd9, transparent 30%), var(--cream);
     }
-    .login-wrap { width: min(100%, 440px); }
-    .login-card { padding: 32px; }
-    .login-card h1 { margin: 0; color: var(--forest); font-size: 30px; }
-    .login-intro { margin: 8px 0 22px; color: var(--muted); }
-    .login-card .button { width: 100%; margin-top: 20px; }
-    .message { display: block; min-height: 24px; margin-top: 12px; font-size: 14px; }
-    .back-link { display: inline-block; margin-top: 18px; color: var(--green); font-weight: 700; }
+
+    .login-wrap {
+      width: min(100%, 440px);
+    }
+
+    .login-card {
+      padding: 32px;
+    }
+
+    .login-card h1 {
+      margin: 0;
+      color: var(--forest);
+      font-size: 30px;
+    }
+
+    .login-intro {
+      margin: 8px 0 22px;
+      color: var(--muted);
+    }
+
+    .login-card .button {
+      width: 100%;
+      margin-top: 20px;
+    }
+
+    .message {
+      display: block;
+      min-height: 24px;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-top: 18px;
+      color: var(--green);
+      font-weight: 700;
+    }
+
     @media (max-width: 520px) {
-      .topbar { padding: 0 16px; }
-      .navigation { display: none; }
-      .login-card { padding: 24px; }
+      .topbar {
+        padding: 0 16px;
+      }
+
+      .navigation {
+        display: none;
+      }
+
+      .login-card {
+        padding: 24px;
+      }
     }
   </style>
 </head>
@@ -54,21 +99,42 @@
           </select>
 
           <label for="email">Email address</label>
-          <input id="email" name="email" type="email"
-                 autocomplete="username" placeholder="you@example.com" required>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autocomplete="username"
+            placeholder="you@example.com"
+            required
+          >
 
           <label for="password">Password</label>
-          <input id="password" name="password" type="password"
-                 autocomplete="current-password" placeholder="Enter your password" required>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Enter your password"
+            required
+          >
 
           <button id="submitButton" class="button button-primary" type="submit">
             Sign In
           </button>
-          <span id="loginMessage" class="message" role="status" aria-live="polite"></span>
+
+          <span
+            id="loginMessage"
+            class="message"
+            role="status"
+            aria-live="polite"
+          ></span>
         </form>
 
-        <p class="demo-hint">Demo accounts use the password <strong>demo1234</strong>.</p>
+        <p class="demo-hint">
+          Demo accounts use the password <strong>demo1234</strong>.
+        </p>
       </section>
+
       <a class="back-link" href="/">← Back to Clean City home</a>
     </div>
   </main>
@@ -85,6 +151,7 @@
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+
       message.textContent = "Signing in…";
       message.className = "message";
       submitButton.disabled = true;
@@ -92,7 +159,9 @@
       try {
         const response = await fetch("/api/login", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json"
+          },
           body: JSON.stringify({
             role: document.getElementById("role").value,
             email: document.getElementById("email").value.trim(),
@@ -101,7 +170,11 @@
         });
 
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "Sign in failed.");
+
+        if (!response.ok) {
+          throw new Error(data.error || "Sign in failed.");
+        }
+
         window.location.href = "/";
       } catch (error) {
         message.textContent = error.message;
