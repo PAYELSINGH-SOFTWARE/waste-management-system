@@ -199,7 +199,12 @@ def predict_waste(image):
         if model is None:
             return "model_missing", None
 
-        result = model(image, verbose=False)[0]
+        result = model.predict(
+            source=image,
+            imgsz=224,
+            device="cpu",
+            verbose=False,
+        )[0]
         if result.probs is None:
             return "classification_model_required", None
 
@@ -1001,4 +1006,5 @@ if os.environ.get("SEED_DEMO") == "1":
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=False)
+
 
